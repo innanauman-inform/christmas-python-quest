@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Різдвяний код: Розгалуження в Python</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & Fira Code & Marck Script for festive accents -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700;800&family=Marck+Script&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at top, #0f3d3e 0%, #0a192f 55%, #050c17 100%);
+            min-height: 100vh;
+            overflow-x: hidden;
+            color: #f8fafc;
+        }
+        .font-code {
+            font-family: 'Fira Code', monospace;
+        }
+        .font-festive {
+            font-family: 'Marck Script', cursive;
+        }
+        /* Анімація снігопаду */
+        .snowflake {
+            position: fixed;
+            top: -10px;
+            color: rgba(255, 255, 255, 0.75);
+            user-select: none;
+            pointer-events: none;
+            z-index: 0;
+            animation-name: fall;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+        }
+        @keyframes fall {
+            0% {
+                transform: translateY(-10vh) translateX(0) rotate(0deg);
+                opacity: 0.9;
+            }
+            100% {
+                transform: translateY(105vh) translateX(25px) rotate(360deg);
+                opacity: 0.2;
+            }
+        }
+        /* Ефект матового скла */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.78);
+            backdrop-filter: blur(14px);
+            -webkit-backdrop-filter: blur(14px);
+            border: 1px solid rgba(251, 191, 36, 0.25);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+        }
+        /* Золота рамка для сертифіката */
+        .cert-border {
+            background: linear-gradient(135deg, #0b2528 0%, #0f172a 50%, #1a1025 100%);
+            border: 3px solid #fbbf24;
+            box-shadow: 0 0 0 6px rgba(185, 28, 28, 0.35), 0 25px 60px rgba(0, 0, 0, 0.65);
+        }
+        /* Плавна поява */
+        .fade-in {
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Підсвітка синтаксису Python */
+        .py-kw { color: #c084fc; font-weight: 600; } /* keywords: if, elif, else, and, or, not */
+        .py-fn { color: #60a5fa; } /* functions: print, input */
+        .py-str { color: #86efac; } /* strings */
+        .py-num { color: #fbbf24; } /* numbers */
+        .py-op { color: #f87171; } /* operators */
+        .py-cm { color: #64748b; font-style: italic; } /* comments */
+        .py-var { color: #e2e8f0; } /* variables */
+    </style>
+</head>
+<body class="relative flex flex-col items-center justify-center p-3 sm:p-6">
+
+    <!-- Контейнер для сніжинок -->
+    <div id="snow-container" class="fixed inset-0 pointer-events-none z-0"></div>
+
+    <!-- Головний контейнер -->
+    <main class="relative z-10 w-full max-w-3xl mx-auto">
+
+        <!-- 1. СТАРТОВИЙ ЕКРАН -->
+        <section id="start-screen" class="glass-card rounded-3xl p-6 sm:p-10 text-center fade-in">
+            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-red-600/20 border-2 border-amber-400/60 mb-5 shadow-lg">
+                <span class="text-4xl">🎄</span>
+            </div>
+            <p class="font-festive text-2xl sm:text-3xl text-amber-300 mb-1">Святковий вебквест для 7 класу</p>
+            <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white mb-4">
+                Різдвяний код:<br>
+                <span class="text-transparent bg-clip-text bg-gradient-to-r from-amber-300 via-yellow-200 to-red-400">
+                    Розгалуження в Python
+                </span>
+            </h1>
+            <p class="text-slate-300 text-base sm:text-lg max-w-xl mx-auto mb-6 leading-relaxed">
+                Допоможи ельфам-програмістам та Святому Миколаю впоратися з <strong class="text-amber-300">12 завданнями</strong> на умови <code class="font-code text-purple-300">if</code>, <code class="font-code text-purple-300">elif</code>, <code class="font-code text-purple-300">else</code> та логічні оператори. До кожного завдання є підказка, а наприкінці ти отримаєш святковий сертифікат!
+            </p>
+
+            <!-- Форма введення імені -->
+            <div class="max-w-md mx-auto space-y-4">
+                <div class="text-left">
+                    <label for="student-name" class="block text-sm font-medium text-amber-200 mb-1.5 ml-1">
+                        Твоє ім'я та прізвище (для сертифіката):
+                    </label>
+                    <input
+                        type="text"
+                        id="student-name"
+                        placeholder="Наприклад: Олександр Коваленко"
+                        class="w-full px-4 py-3.5 rounded-2xl bg-slate-900/90 border border-slate-600 text-white placeholder-slate-400 focus:outline-none focus:border-amber-400 focus:ring-2 focus:ring-amber-400/30 transition text-base"
+                        maxlength="50"
+                    >
+                    <p id="name-error" class="text-red-400 text-sm mt-1.5 ml-1 hidden">
+                        Будь ласка, введи своє ім'я та прізвище, щоб розпочати квест!
+                    </p>
+                </div>
+
+                <button
+                    id="start-btn"
+                    class="w-full py-4 px-6 rounded-2xl bg-gradient-to-r from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-bold text-lg shadow-lg shadow-red-900/50 border border-amber-300/40 transition transform hover:-translate-y-0.5 active:translate-y-0 flex items-center justify-center gap-2 cursor-pointer"
+                >
+                    <span>🚀</span> Розпочати квест
+                </button>
+            </div>
+
+            <div class="mt-8 pt-6 border-t border-slate-700/60 flex flex-wrap justify-center gap-4 text-xs sm:text-sm text-slate-400">
+                <span class="flex items-center gap-1.5">✨ 12 завдань</span>
+                <span class="flex items-center gap-1.5">💡 Підказка до кожного</span>
+                <span class="flex items-center gap-1.5">🏆 Сертифікат (до 12 балів)</span>
+            </div>
+        </section>
+
+        <!-- 2. ІГРОВИЙ ЕКРАН (ЗАВДАННЯ) -->
+        <section id="quiz-screen" class="hidden glass-card rounded-3xl p-5 sm:p-8 fade-in">
+            <!-- Верхня панель: Прогрес та бали -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <div class="flex items-center gap-2">
+                    <span class="text-xl">🎁</span>
+                    <span class="text-sm sm:text-base font-semibold text-amber-200" id="progress-text">
+                        Завдання 1 з 12
+                    </span>
+                </div>
+                <div class="flex items-center gap-2 bg-slate-900/80 border border-amber-400/40 px-3.5 py-1.5 rounded-full">
+                    <span class="text-amber-400 text-sm">⭐</span>
+                    <span class="text-sm font-bold text-white">Бали: <span id="score-display" class="text-amber-300">0</span> / 12</span>
+                </div>
+            </div>
+
+            <!-- Прогрес-бар -->
+            <div class="w-full h-2.5 bg-slate-800 rounded-full overflow-hidden mb-6 border border-slate-700">
+                <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-300 to-red-400 rounded-full transition-all duration-500" style="width: 8.33%;"></div>
+            </div>
+
+            <!-- Категорія та історія -->
+            <div class="mb-4">
+                <span id="q-badge" class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 mb-2">
+                    Простий if
+                </span>
+                <p id="q-story" class="text-slate-200 text-sm sm:text-base leading-relaxed mb-2"></p>
+                <h2 id="q-text" class="text-lg sm:text-xl font-bold text-white"></h2>
+            </div>
+
+            <!-- Блок коду Python -->
+            <div class="bg-[#0b1120] border border-slate-700/80 rounded-2xl p-4 sm:p-5 mb-5 overflow-x-auto shadow-inner">
+                <div class="flex items-center gap-1.5 mb-3 pb-2 border-b border-slate-800">
+                    <span class="w-2.5 h-2.5 rounded-full bg-red-500/80"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-amber-400/80"></span>
+                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500/80"></span>
+                    <span class="ml-2 text-xs text-slate-500 font-code">christmas_task.py</span>
+                </div>
+                <pre id="q-code" class="font-code text-sm sm:text-base leading-relaxed text-slate-200 whitespace-pre"></pre>
+            </div>
+
+            <!-- Кнопка підказки -->
+            <div class="mb-5">
+                <button
+                    id="hint-btn"
+                    class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-400/40 text-amber-300 text-sm font-medium transition cursor-pointer"
+                >
+                    <span>💡</span> Підказка
+                </button>
+                <div id="hint-box" class="hidden mt-3 p-4 rounded-2xl bg-amber-500/10 border border-amber-400/30 text-amber-100 text-sm leading-relaxed fade-in">
+                </div>
+            </div>
+
+            <!-- Варіанти відповідей -->
+            <div id="options-container" class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-5">
+            </div>
+
+            <!-- Блок зворотного зв'язку -->
+            <div id="feedback-box" class="hidden p-4 rounded-2xl border mb-5 fade-in">
+                <div class="flex items-start gap-3">
+                    <span id="feedback-icon" class="text-2xl mt-0.5"></span>
+                    <div>
+                        <p id="feedback-title" class="font-bold text-base mb-1"></p>
+                        <p id="feedback-explanation" class="text-sm leading-relaxed opacity-95"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Кнопка "Наступне завдання" -->
+            <div class="flex justify-end">
+                <button
+                    id="next-btn"
+                    class="hidden px-6 py-3 rounded-2xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-base shadow-lg transition transform hover:-translate-y-0.5 cursor-pointer flex items-center gap-2"
+                >
+                    Наступне завдання <span>➡️</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 3. ФІНАЛЬНИЙ ЕКРАН (СЕРТИФІКАТ) -->
+        <section id="result-screen" class="hidden fade-in">
+            <!-- Картка сертифіката (зручна для скріншота) -->
+            <div class="cert-border rounded-3xl p-6 sm:p-10 text-center relative overflow-hidden">
+                <!-- Декоративні кутики -->
+                <div class="absolute top-3 left-3 text-2xl opacity-70">❄️</div>
+                <div class="absolute top-3 right-3 text-2xl opacity-70">❄️</div>
+                <div class="absolute bottom-3 left-3 text-2xl opacity-70">🎄</div>
+                <div class="absolute bottom-3 right-3 text-2xl opacity-70">🎁</div>
+
+                <p class="text-xs sm:text-sm uppercase tracking-[0.25em] text-amber-300 font-semibold mb-1">
+                    Офіційний сертифікат проходження квесту
+                </p>
+                <h2 class="font-festive text-4xl sm:text-5xl text-white mb-3">
+                    Різдвяний код на Python
+                </h2>
+
+                <div class="my-5 py-4 border-y border-amber-400/30">
+                    <p class="text-slate-300 text-sm mb-1">Цим сертифікатом нагороджується</p>
+                    <p id="cert-name" class="text-2xl sm:text-3xl font-extrabold text-amber-300 break-words"></p>
+                    <p class="text-slate-400 text-xs mt-1">Учень / учениця 7 класу • Дата: <span id="cert-date"></span></p>
+                </div>
+
+                <!-- Бейдж / звання -->
+                <div class="inline-flex items-center gap-2.5 px-5 py-2.5 rounded-full bg-red-600/25 border border-amber-400/60 mb-6">
+                    <span id="cert-badge-icon" class="text-2xl">🏆</span>
+                    <span id="cert-badge-title" class="text-base sm:text-lg font-bold text-amber-200"></span>
+                </div>
+
+                <!-- Результати -->
+                <div class="grid grid-cols-2 gap-4 max-w-sm mx-auto mb-6">
+                    <div class="bg-slate-900/80 border border-slate-700 rounded-2xl p-4">
+                        <p class="text-xs text-slate-400 uppercase tracking-wider mb-1">Підсумковий бал</p>
+                        <p class="text-3xl sm:text-4xl font-extrabold text-white">
+                            <span id="cert-score" class="text-emerald-400">0</span><span class="text-xl text-slate-400"> / 12</span>
+                        </p>
+                    </div>
+                    <div class="bg-slate-900/80 border border-slate-700 rounded-2xl p-4">
+                        <p class="text-xs text-slate-400 uppercase tracking-wider mb-1">Успішність</p>
+                        <p id="cert-percent" class="text-3xl sm:text-4xl font-extrabold text-amber-300">0%</p>
+                    </div>
+                </div>
+
+                <!-- Підпис-нагадування -->
+                <div class="bg-amber-500/15 border border-amber-400/40 rounded-2xl px-4 py-3 max-w-md mx-auto">
+                    <p class="text-amber-200 text-sm font-semibold">
+                        📸 Зроби скріншот цього екрана та надішли вчителю!
+                    </p>
+                </div>
+            </div>
+
+            <!-- Кнопка перезапуску (поза сертифікатом, щоб не заважала на фото) -->
+            <div class="mt-6 text-center">
+                <button
+                    id="restart-btn"
+                    class="px-7 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-600 text-white font-semibold text-base transition cursor-pointer inline-flex items-center gap-2"
+                >
+                    <span>🔄</span> Спробувати ще раз
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        // 1. ДАНІ ЗАВДАНЬ (12 різноманітних завдань)
+        const questions = [
+            {
+                badge: "Простий if",
+                story: "🎅 Святий Миколай перевіряє список добрих справ. Якщо їх достатньо, він додає особливий подарунок.",
+                question: "Що виведе ця програма?",
+                code: `<span class="py-var">good_deeds</span> <span class="py-op">=</span> <span class="py-num">12</span>\n<span class="py-kw">if</span> <span class="py-var">good_deeds</span> <span class="py-op">>=</span> <span class="py-num">10</span>:\n    <span class="py-fn">print</span>(<span class="py-str">"Подарунок під подушкою!"</span>)\n<span class="py-fn">print</span>(<span class="py-str">"Щасливого Різдва!"</span>)`,
+                hint: "Зверни увагу на відступи! Перший print знаходиться всередині if, а другий — уже поза ним і виконується завжди.",
+                options: [
+                    "Тільки: Подарунок під подушкою!",
+                    "Обидва рядки: Подарунок під подушкою! та Щасливого Різдва!",
+                    "Тільки: Щасливого Різдва!",
+                    "Програма нічого не виведе"
+                ],
+                correct: 1,
+                explanation: "Оскільки 12 >= 10 — це True (правда), виконується перший print. Після цього програма йде далі й завжди виконує другий print, бо він без відступу."
+            },
+            {
+                badge: "Конструкція if-else",
+                story: "🦌 Олень Рудольф перевіряє погоду перед польотом. Якщо на вулиці дуже холодно, треба вдягнути теплий шарф.",
+                question: "Що виведе програма, якщо температура -5?",
+                code: `<span class="py-var">temp</span> <span class="py-op">=</span> <span class="py-op">-</span><span class="py-num">5</span>\n<span class="py-kw">if</span> <span class="py-var">temp</span> <span class="py-op"><</span> <span class="py-op">-</span><span class="py-num">10</span>:\n    <span class="py-fn">print</span>(<span class="py-str">"Вдягаємо шарф!"</span>)\n<span class="py-kw">else</span>:\n    <span class="py-fn">print</span>(<span class="py-str">"Політ комфортний!"</span>)`,
+                hint: "Порівняй від'ємні числа на числовій прямій: чи менше число -5 за число -10? Пам'ятай, що -5 знаходиться правіше.",
+                options: [
+                    "Вдягаємо шарф!",
+                    "Політ комфортний!",
+                    "Обидва рядки",
+                    "Помилка в коді"
+                ],
+                correct: 1,
+                explanation: "Умова -5 < -10 є хибною (False), оскільки -5 більше (тепліше) за -10. Тому виконується блок else."
+            },
+            {
+                badge: "Оператор порівняння == vs !=",
+                story: "🧝 Ельф-пакувальник перевіряє, чи правильний колір стрічки обрали для королівського подарунка.",
+                question: "Який оператор потрібно вставити замість ___ , щоб код перевіряв РІВНІСТЬ?",
+                code: `<span class="py-var">ribbon</span> <span class="py-op">=</span> <span class="py-str">"червона"</span>\n<span class="py-kw">if</span> <span class="py-var">ribbon</span> ___ <span class="py-str">"червона"</span>:\n    <span class="py-fn">print</span>(<span class="py-str">"Стрічка підходить!"</span>)`,
+                hint: "Один знак дорівнює (=) в Python використовується для присвоєння значення змінній. А для порівняння на рівність потрібні два знаки.",
+                options: [
+                    "=",
+                    "==",
+                    "!=",
+                    ">"
+                ],
+                correct: 1,
+                explanation: "Для перевірки на рівність у Python завжди використовується подвійне дорівнює (==). Одинарне (=) — це присвоєння."
+            },
+            {
+                badge: "Конструкція if-elif-else",
+                story: "🎄 Обираємо ялинкову прикрасу залежно від її висоти. Програма перевіряє умови зверху вниз.",
+                question: "Що виведе програма?",
+                code: `<span class="py-var">height</span> <span class="py-op">=</span> <span class="py-num">150</span>\n<span class="py-kw">if</span> <span class="py-var">height</span> <span class="py-op"><</span> <span class="py-num">100</span>:\n    <span class="py-fn">print</span>(<span class="py-str">"Мала кулька"</span>)\n<span class="py-kw">elif</span> <span class="py-var">height</span> <span class="py-op"><</span> <span class="py-num">200</span>:\n    <span class="py-fn">print</span>(<span class="py-str">"Золота зірка"</span>)\n<span class="py-kw">else</span>:\n    <span class="py-fn">print</span>(<span class="py-str">"Верхівка ялинки"</span>)`,
+                hint: "Перевіряй умови по черзі: чи менше 150 за 100? Ні. А чи менше 150 за 200?",
+                options: [
+                    "Мала кулька",
+                    "Золота зірка",
+                    "Верхівка ялинки",
+                    "Нічого не виведе"
+                ],
+                correct: 1,
+                explanation: "Перша умова (150 < 100) хибна, тому Python переходить до elif (150 < 200). Вона істинна (True), тож виводиться «Золота зірка»."
+            },
+            {
+                badge: "Логічний оператор and",
+                story: "☕ Щоб приготувати святкове какао, ельфам потрібні ОБИДВА інгредієнти: і молоко, і маршмелоу.",
+                question: "Що виведе програма?",
+                code: `<span class="py-var">has_milk</span> <span class="py-op">=</span> <span class="py-kw">True</span>\n<span class="py-var">has_marshmallow</span> <span class="py-op">=</span> <span class="py-kw">False</span>\n<span class="py-kw">if</span> <span class="py-var">has_milk</span> <span class="py-kw">and</span> <span class="py-var">has_marshmallow</span>:\n    <span class="py-fn">print</span>(<span class="py-str">"Ідеальне какао!"</span>)\n<span class="py-kw">else</span>:\n    <span class="py-fn">print</span>(<span class="py-str">"Чогось не вистачає..."</span>)`,
+                hint: "Оператор and (І) повертає True лише тоді, коли ОБИДВІ частини умови є True.",
+                options: [
+                    "Ідеальне какао!",
+                    "Чогось не вистачає...",
+                    "True",
+                    "False"
+                ],
+                correct: 1,
+                explanation: "Оскільки has_marshmallow дорівнює False, вираз True and False дає False. Тому спрацьовує блок else."
+            },
+            {
+                badge: "Логічний оператор or",
+                story: "❄️ Діти вийдуть ліпити сніговика, якщо йде сніг АБО на вулиці вже є снігові замети.",
+                question: "Що виведе програма?",
+                code: `<span class="py-var">snowing</span> <span class="py-op">=</span> <span class="py-kw">False</span>\n<span class="py-var">snow_on_ground</span> <span class="py-op">=</span> <span class="py-kw">True</span>\n<span class="py-kw">if</span> <span class="py-var">snowing</span> <span class="py-kw">or</span> <span class="py-var">snow_on_ground</span>:\n    <span class="py-fn">print</span>(<span class="py-str">"Ліпимо сніговика!"</span>)\n<span class="py-kw">else</span>:\n    <span class="py-fn">print</span>(<span class="py-str">"П'ємо чай удома"</span>)`,
+                hint: "Оператор or (АБО) — добрий! Йому достатньо, щоб хоча б ОДНА з двох умов була True.",
+                options: [
+                    "Ліпимо сніговика!",
+                    "П'ємо чай удома",
+                    "Обидва повідомлення",
+                    "Помилка"
+                ],
+                correct: 0,
+                explanation: "Вираз False or True дає True, оскільки друга умова правдива. Тож програма виведе «Ліпимо сніговика!»."
+            },
+            {
+                badge: "Парність та оператор %",
+                story: "💡 Ельф вмикає різдвяні гірлянди: парні лампочки світяться золотим, а непарні — червоним.",
+                question: "Який колір отримає лампочка з номером 7?",
+                code: `<span class="py-var">lamp</span> <span class="py-op">=</span> <span class="py-num">7</span>\n<span class="py-kw">if</span> <span class="py-var">lamp</span> <span class="py-op">%</span> <span class="py-num">2</span> <span class="py-op">==</span> <span class="py-num">0</span>:\n    <span class="py-fn">print</span>(<span class="py-str">"Золотий"</span>)\n<span class="py-kw">else</span>:\n    <span class="py-fn">print</span>(<span class="py-str">"Червоний"</span>)`,
+                hint: "Оператор % повертає остачу від ділення. Яка буде остача, якщо поділити 7 на 2?",
+                options: [
+                    "Золотий",
+                    "Червоний",
+                    "1",
+                    "0"
+                ],
+                correct: 1,
+                explanation: "7 % 2 дорівнює 1 (бо 7 = 2*3 + 1). Оскільки 1 == 0 є хибним (False), спрацьовує блок else і виводиться «Червоний»."
+            },
+            {
+                badge: "Оператор not",
+                story: "💌 Останній ельф перевіряє, чи не запізнився лист із бажанням до Різдва.",
+                question: "Що виведе ця програма?",
+                code: `<span class="py-var">is_late</span> <span class="py-op">=</span> <span class="py-kw">False</span>\n<span class="py-kw">if</span> <span class="py-kw">not</span> <span class="py-var">is_late</span>:\n    <span class="py-fn">print</span>(<span class="py-str">"Лист встиг вчасно!"</span>)\n<span class="py-kw">else</span>:\n    <span class="py-fn">print</span>(<span class="py-str">"Лист на наступний рік"</span>)`,
+                hint: "Оператор not (НЕ) перевертає значення навпаки: not True стає False, а not False стає True.",
+                options: [
+                    "Лист встиг вчасно!",
+                    "Лист на наступний рік",
+                    "False",
+                    "Нічого не виведе"
+                ],
+                correct: 0,
+                explanation: "Змінна is_late має значення False. Оператор not перетворює False на True, тому виконується блок if."
+            },
+            {
+                badge: "Не рівно (!=)",
+                story: "🎁 На фабриці подарунків коробка має бути НЕ порожньою, щоб її відправили у сани.",
+                question: "Який рядок коду правильно перевіряє, що кількість подарунків НЕ дорівнює нулю?",
+                code: `<span class="py-var">gifts</span> <span class="py-op">=</span> <span class="py-num">5</span>\n<span class="py-cm"># Потрібно перевірити, що gifts не дорівнює 0</span>\n<span class="py-fn">print</span>(<span class="py-str">"Відправляємо сани!"</span>)`,
+                hint: "У Python оператор «не дорівнює» поєднує знак оклику (!) та знак дорівнює (=).",
+                options: [
+                    "if gifts =! 0:",
+                    "if gifts <> 0:",
+                    "if gifts != 0:",
+                    "if gifts == 0:"
+                ],
+                correct: 2,
+                explanation: "Правильний синтаксис «не дорівнює» в Python — це != (спочатку знак оклику, потім дорівнює)."
+            },
+            {
+                badge: "Вкладені умови",
+                story: "🎅 Санта перевіряє, чи готовий подарунок до відправки: спочатку чи є він у списку, а потім — чи загорнутий.",
+                question: "Що виведе програма при заданих значеннях?",
+                code: `<span class="py-var">in_list</span> <span class="py-op">=</span> <span class="py-kw">True</span>\n<span class="py-var">wrapped</span> <span class="py-op">=</span> <span class="py-kw">False</span>\n<span class="py-kw">if</span> <span class="py-var">in_list</span>:\n    <span class="py-kw">if</span> <span class="py-var">wrapped</span>:\n        <span class="py-fn">print</span>(<span class="py-str">"Готово!"</span>)\n    <span class="py-kw">else</span>:\n        <span class="py-fn">print</span>(<span class="py-str">"Треба загорнути"</span>)\n<span class="py-kw">else</span>:\n    <span class="py-fn">print</span>(<span class="py-str">"Немає в списку"</span>)`,
+                hint: "Йди крок за кроком: зовнішній if (in_list) — True, тому заходимо всередину і перевіряємо wrapped.",
+                options: [
+                    "Готово!",
+                    "Треба загорнути",
+                    "Немає в списку",
+                    "Обидва останні рядки"
+                ],
+                correct: 1,
+                explanation: "Зовнішня умова in_list є True, тож виконується внутрішній if-else. Оскільки wrapped дорівнює False, виводиться «Треба загорнути»."
+            },
+            {
+                badge: "Складена умова",
+                story: "🛷 Сани можуть злетіти, якщо вага подарунків НЕ більша за 500 кг І швидкість вітру менша за 20.",
+                question: "Що виведе програма для weight = 500 і wind = 15?",
+                code: `<span class="py-var">weight</span> <span class="py-op">=</span> <span class="py-num">500</span>\n<span class="py-var">wind</span> <span class="py-op">=</span> <span class="py-num">15</span>\n<span class="py-kw">if</span> <span class="py-var">weight</span> <span class="py-op"><=</span> <span class="py-num">500</span> <span class="py-kw">and</span> <span class="py-var">wind</span> <span class="py-op"><</span> <span class="py-num">20</span>:\n    <span class="py-fn">print</span>(<span class="py-str">"Зліт дозволено!"</span>)\n<span class="py-kw">else</span>:\n    <span class="py-fn">print</span>(<span class="py-str">"Чекаємо..."</span>)`,
+                hint: "Зверни увагу на оператор <= (менше або дорівнює). Чи підходить число 500 під умову weight <= 500?",
+                options: [
+                    "Зліт дозволено!",
+                    "Чекаємо...",
+                    "Помилка порівняння",
+                    "Нічого не виведе"
+                ],
+                correct: 0,
+                explanation: "500 <= 500 це True, і 15 < 20 також True. Обидві частини істинні, тому виводиться «Зліт дозволено!»."
+            },
+            {
+                badge: "Фінальна задача",
+                story: "🎉 Останній іспит у школі ельфів! Визначте святковий ранг за кількістю зібраних зірок.",
+                question: "Що виведе програма, якщо stars = 10?",
+                code: `<span class="py-var">stars</span> <span class="py-op">=</span> <span class="py-num">10</span>\n<span class="py-kw">if</span> <span class="py-var">stars</span> <span class="py-op">>=</span> <span class="py-num">10</span>:\n    <span class="py-fn">print</span>(<span class="py-str">"Архімаг Python"</span>)\n<span class="py-kw">elif</span> <span class="py-var">stars</span> <span class="py-op">>=</span> <span class="py-num">5</span>:\n    <span class="py-fn">print</span>(<span class="py-str">"Помічник Санти"</span>)\n<span class="py-kw">else</span>:\n    <span class="py-fn">print</span>(<span class="py-str">"Новачок"</span>)`,
+                hint: "У конструкції if-elif-else виконується лише ПЕРША істинна гілка, а всі інші пропускаються.",
+                options: [
+                    "Архімаг Python",
+                    "Помічник Санти",
+                    "Архімаг Python та Помічник Санти",
+                    "Новачок"
+                ],
+                correct: 0,
+                explanation: "Хоча 10 >= 5 теж правда, Python перевіряє умови зверху вниз. Перша умова (10 >= 10) уже True, тому виводиться «Архімаг Python», і решта гілок ігноруються."
+            }
+        ];
+
+        // 2. СТАН ЗАСТОСУНКУ
+        let currentIndex = 0;
+        let score = 0;
+        let studentName = "";
+        let answered = false;
+
+        // 3. ЕЛЕМЕНТИ DOM
+        const startScreen = document.getElementById("start-screen");
+        const quizScreen = document.getElementById("quiz-screen");
+        const resultScreen = document.getElementById("result-screen");
+
+        const studentNameInput = document.getElementById("student-name");
+        const nameError = document.getElementById("name-error");
+        const startBtn = document.getElementById("start-btn");
+
+        const progressText = document.getElementById("progress-text");
+        const progressBar = document.getElementById("progress-bar");
+        const scoreDisplay = document.getElementById("score-display");
+        const qBadge = document.getElementById("q-badge");
+        const qStory = document.getElementById("q-story");
+        const qText = document.getElementById("q-text");
+        const qCode = document.getElementById("q-code");
+
+        const hintBtn = document.getElementById("hint-btn");
+        const hintBox = document.getElementById("hint-box");
+        const optionsContainer = document.getElementById("options-container");
+        const feedbackBox = document.getElementById("feedback-box");
+        const feedbackIcon = document.getElementById("feedback-icon");
+        const feedbackTitle = document.getElementById("feedback-title");
+        const feedbackExplanation = document.getElementById("feedback-explanation");
+        const nextBtn = document.getElementById("next-btn");
+        const restartBtn = document.getElementById("restart-btn");
+
+        // 4. СТВОРЕННЯ СНІГОПАДУ
+        function createSnow() {
+            const container = document.getElementById("snow-container");
+            const symbols = ["❄", "❅", "❆", "•"];
+            const count = 28;
+            for (let i = 0; i < count; i++) {
+                const flake = document.createElement("div");
+                flake.className = "snowflake";
+                flake.textContent = symbols[Math.floor(Math.random() * symbols.length)];
+                flake.style.left = Math.random() * 100 + "vw";
+                flake.style.fontSize = (Math.random() * 14 + 10) + "px";
+                flake.style.animationDuration = (Math.random() * 7 + 6) + "s";
+                flake.style.animationDelay = (Math.random() * 6) + "s";
+                container.appendChild(flake);
+            }
+        }
+
+        // 5. ЗАПУСК КВЕСТУ
+        startBtn.addEventListener("click", () => {
+            const val = studentNameInput.value.trim();
+            if (!val) {
+                nameError.classList.remove("hidden");
+                studentNameInput.focus();
+                return;
+            }
+            nameError.classList.add("hidden");
+            studentName = val;
+            currentIndex = 0;
+            score = 0;
+            scoreDisplay.textContent = "0";
+            startScreen.classList.add("hidden");
+            quizScreen.classList.remove("hidden");
+            renderQuestion();
+        });
+
+        studentNameInput.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") startBtn.click();
+        });
+
+        // 6. ВІДОБРАЖЕННЯ ЗАВДАННЯ
+        function renderQuestion() {
+            answered = false;
+            const q = questions[currentIndex];
+            const num = currentIndex + 1;
+
+            progressText.textContent = `Завдання ${num} з ${questions.length}`;
+            progressBar.style.width = `${(num / questions.length) * 100}%`;
+            qBadge.textContent = q.badge;
+            qStory.textContent = q.story;
+            qText.textContent = q.question;
+            qCode.innerHTML = q.code;
+
+            // Сховати підказку та фідбек
+            hintBox.classList.add("hidden");
+            hintBox.innerHTML = `<strong>Підказка:</strong> ${q.hint}`;
+            feedbackBox.classList.add("hidden");
+            nextBtn.classList.add("hidden");
+            nextBtn.innerHTML = num === questions.length ? "Завершити квест <span>🏆</span>" : "Наступне завдання <span>➡️</span>";
+
+            // Згенерувати кнопки варіантів
+            optionsContainer.innerHTML = "";
+            const letters = ["A", "B", "C", "D"];
+            q.options.forEach((opt, idx) => {
+                const btn = document.createElement("button");
+                btn.className = "option-btn w-full text-left p-4 rounded-2xl bg-slate-800/80 hover:bg-slate-700/90 border border-slate-600/80 text-slate-100 transition cursor-pointer flex items-start gap-3";
+                btn.innerHTML = `
+                    <span class="shrink-0 w-7 h-7 rounded-lg bg-slate-900 border border-slate-600 text-amber-300 font-bold text-sm flex items-center justify-center mt-0.5">${letters[idx]}</span>
+                    <span class="text-sm sm:text-base font-medium leading-snug">${opt}</span>
+                `;
+                btn.addEventListener("click", () => selectAnswer(idx, btn));
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        // 7. ПІДКАЗКА
+        hintBtn.addEventListener("click", () => {
+            hintBox.classList.toggle("hidden");
+        });
+
+        // 8. ВИБІР ВІДПОВІДІ
+        function selectAnswer(selectedIndex, clickedBtn) {
+            if (answered) return;
+            answered = true;
+
+            const q = questions[currentIndex];
+            const isCorrect = selectedIndex === q.correct;
+            const allBtns = optionsContainer.querySelectorAll(".option-btn");
+
+            allBtns.forEach((btn, idx) => {
+                btn.disabled = true;
+                btn.classList.remove("hover:bg-slate-700/90", "cursor-pointer");
+                if (idx === q.correct) {
+                    btn.className = "option-btn w-full text-left p-4 rounded-2xl bg-emerald-600/30 border-2 border-emerald-400 text-white flex items-start gap-3";
+                } else if (idx === selectedIndex && !isCorrect) {
+                    btn.className = "option-btn w-full text-left p-4 rounded-2xl bg-red-600/30 border-2 border-red-400 text-white flex items-start gap-3";
+                } else {
+                    btn.className = "option-btn w-full text-left p-4 rounded-2xl bg-slate-900/50 border border-slate-800 text-slate-500 flex items-start gap-3 opacity-60";
+                }
+            });
+
+            if (isCorrect) {
+                score++;
+                scoreDisplay.textContent = score;
+                feedbackBox.className = "p-4 rounded-2xl border mb-5 fade-in bg-emerald-500/15 border-emerald-400/50 text-emerald-100";
+                feedbackIcon.textContent = "✅";
+                feedbackTitle.textContent = "Правильно! +1 бал";
+                feedbackTitle.className = "font-bold text-base mb-1 text-emerald-300";
+            } else {
+                feedbackBox.className = "p-4 rounded-2xl border mb-5 fade-in bg-red-500/15 border-red-400/50 text-red-100";
+                feedbackIcon.textContent = "❌";
+                feedbackTitle.textContent = "Трохи не так!";
+                feedbackTitle.className = "font-bold text-base mb-1 text-red-300";
+            }
+
+            feedbackExplanation.textContent = q.explanation;
+            feedbackBox.classList.remove("hidden");
+            nextBtn.classList.remove("hidden");
+        }
+
+        // 9. ПЕРЕХІД ДАЛІ
+        nextBtn.addEventListener("click", () => {
+            currentIndex++;
+            if (currentIndex < questions.length) {
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        });
+
+        // 10. ФІНАЛЬНИЙ ЕКРАН (СЕРТИФІКАТ)
+        function showResults() {
+            quizScreen.classList.add("hidden");
+            resultScreen.classList.remove("hidden");
+
+            const percent = Math.round((score / questions.length) * 100);
+            const today = new Date().toLocaleDateString("uk-UA", {
+                day: "2-digit",
+                month: "2-digit",
+                year: "numeric"
+            });
+
+            document.getElementById("cert-name").textContent = studentName;
+            document.getElementById("cert-date").textContent = today;
+            document.getElementById("cert-score").textContent = score;
+            document.getElementById("cert-percent").textContent = `${percent}%`;
+
+            const badgeIcon = document.getElementById("cert-badge-icon");
+            const badgeTitle = document.getElementById("cert-badge-title");
+
+            if (score >= 10) {
+                badgeIcon.textContent = "👑";
+                badgeTitle.textContent = "Головний програміст Санти";
+            } else if (score >= 7) {
+                badgeIcon.textContent = "🌟";
+                badgeTitle.textContent = "Майстер Python";
+            } else if (score >= 4) {
+                badgeIcon.textContent = "🧝";
+                badgeTitle.textContent = "Учень ельфів-кодерів";
+            } else {
+                badgeIcon.textContent = "❄️";
+                badgeTitle.textContent = "Юний дослідник коду";
+            }
+        }
+
+        // 11. ПЕРЕЗАПУСК
+        restartBtn.addEventListener("click", () => {
+            resultScreen.classList.add("hidden");
+            startScreen.classList.remove("hidden");
+        });
+
+        // Ініціалізація снігу при завантаженні
+        window.onload = () => {
+            createSnow();
+        };
+    </script>
+</body>
+</html>
